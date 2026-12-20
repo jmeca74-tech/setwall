@@ -1,0 +1,52 @@
+name: Build SetWall
+on: [workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: android-actions/setup-android@v3
+      - name: Build Tiny APK
+        run: |
+          mkdir -p src/com/setwall
+          cat << 'EOF' > AndroidManifest.xml
+          <manifest xmlns:android="http://android.com" package="com.setwall">
+            <uses-permission android:name="android.permission.SET_WALLPAPER"/>
+            <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+            <application android:label="SetWall">
+              <activity android:name=".MainActivity" android:exported="true">
+                <intent-filter>
+                  <action android:name="android.intent.action.MAIN"/>
+                  <category android:name="android.intent.category.LAUNCHER"/>
+                </intent-filter>
+              </activity>
+            </application>
+          </manifest>
+          EOF
+          cat << 'EOF' > src/com/setwall/MainActivity.java
+          package com.setwall;
+          import android.app.*;
+          import android.os.*;
+          import android.graphics.*;
+          public class MainActivity extends Activity {
+            protected void onCreate(Bundle b) {
+              super.onCreate(b);
+              try {
+                WallpaperManager.getInstance(this).setBitmap(BitmapFactory.decodeFile("/sdcard/wallpaper.jpg"));
+              } catch (Exception e) {}
+              finish();
+            }
+          }
+          EOF
+          PLAT=$(find $ANDROID_HOME/platforms -name "android.jar" | head -n 1)
+          BT=$(dirname $(find $ANDROID_HOME/build-tools -name "aapt" | sort -V | tail -n 1))
+          $BT/aapt package -f -m -J src -M AndroidManifest.xml -I $PLAT
+          javac -source 1.8 -target 1.8 -cp $PLAT -d . src/com/setwall/*.java
+          $BT/d8 --output=. $(find com -name "*.class")
+          $BT/aapt package -f -M AndroidManifest.xml -I $PLAT -F unsigned.apk
+          $BT/aapt add unsigned.apk classes.dex
+          keytool -genkey -v -keystore k.jks -keyalg RSA -keysize 2048 -validity 10000 -alias a -storepass 123456 -keypass 123456 -dname "CN=a"
+          $BT/apksigner sign --ks k.jks --ks-pass pass:123456 --out setwall.apk unsigned.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: setwall
+          path: setwall.apk
