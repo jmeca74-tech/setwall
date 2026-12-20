@@ -1,5 +1,5 @@
 name: Build SetWall
-on: [workflow_dispatch]
+on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -37,7 +37,7 @@ jobs:
             }
           }
           EOF
-          PLAT=$(find $ANDROID_HOME/platforms -name "android.jar" | head -n 1)
+          PLAT=$(find $ANDROID_HOME/platforms -name "android.jar" | sort -V | tail -n 1)
           BT=$(dirname $(find $ANDROID_HOME/build-tools -name "aapt" | sort -V | tail -n 1))
           $BT/aapt package -f -m -J src -M AndroidManifest.xml -I $PLAT
           javac -source 1.8 -target 1.8 -cp $PLAT -d . src/com/setwall/*.java
@@ -50,3 +50,5 @@ jobs:
         with:
           name: setwall
           path: setwall.apk
+
+
