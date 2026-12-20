@@ -7,7 +7,7 @@ jobs:
       - name: Build Tiny APK
         run: |
           mkdir -p src/com/setwall
-          URL="http://android.com"
+          URL="http://android.com""/apk/res/android"
           cat << EOF > AndroidManifest.xml
           <manifest xmlns:android="$URL" package="com.setwall">
             <uses-permission android:name="android.permission.SET_WALLPAPER"/>
