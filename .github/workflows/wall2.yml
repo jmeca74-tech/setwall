@@ -12,8 +12,9 @@ jobs:
       - name: Build Tiny APK
         run: |
           mkdir -p src/com/setwall
-          cat << 'EOF' > AndroidManifest.xml
-          <manifest xmlns:android="http://android.com" package="com.setwall">
+          URL="http://android.com"
+          cat << EOF > AndroidManifest.xml
+          <manifest xmlns:android="$URL" package="com.setwall">
             <uses-permission android:name="android.permission.SET_WALLPAPER"/>
             <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
             <application android:label="SetWall">
