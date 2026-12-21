@@ -41,7 +41,7 @@ jobs:
           BT=$(dirname $(find $ANDROID_HOME/build-tools -name "aapt" | sort -V | tail -n 1))
           $BT/aapt package -f -m -J src -M AndroidManifest.xml -I $PLAT
           javac -source 1.8 -target 1.8 -cp $PLAT -d . src/com/setwall/*.java
-          $BT/d8 --output. $(find com -name "*.class")
+          $BT/d8 --output classes.dex $(find com -name "*.class")
           $BT/aapt package -f -M AndroidManifest.xml -I $PLAT -F unsigned.apk
           $BT/aapt add unsigned.apk classes.dex
           keytool -genkey -v -keystore k.jks -keyalg RSA -keysize 2048 -validity 10000 -alias a -storepass 123456 -keypass 123456 -dname "CN=a"
